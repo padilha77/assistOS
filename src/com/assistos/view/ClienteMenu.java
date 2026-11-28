@@ -163,13 +163,21 @@ public class ClienteMenu {
             case "3":
 
                 System.out.println("Digite o ID do cliente que deseja excluir: ");
-                String idExcluir = sc.nextLine();
+                if (!sc.hasNextLine()) {
+                    return;
+                }
+                String idExcluir = sc.nextLine().strip();
                 if (idExcluir.isBlank()) {
-                    throw new IllegalArgumentException("Por favor preencha esse campo!");
+                    System.out.println("Informe o ID do cliente.");
+                    break;
+                }
+                if (clienteRepository.buscarPorId(idExcluir) == null) {
+                    System.out.println("Cliente não encontrado.");
+                    break;
                 }
                 clienteRepository.excluir(idExcluir);
 
-                System.out.println("Cliente excluído com sucesso!" );
+                System.out.println("Cliente excluído com sucesso!");
                 System.out.println("==============================" );
                 break;
 
