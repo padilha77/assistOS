@@ -31,6 +31,26 @@ Minha intenção é ir além de um projeto de portfólio. Quero desenvolver uma 
 - Docker
 - Testes automatizados
 
+## Como executar
+
+Com o JDK 21 instalado, execute na raiz do repositório pelo PowerShell:
+
+```powershell
+$fontes = Get-ChildItem src -Recurse -Filter *.java
+javac -encoding UTF-8 -d out $fontes.FullName
+java -cp out com.assistos.Mains
+```
+
+Para verificar o fluxo de ordens de serviço após compilar, execute `java -cp out Test.Test`.
+
+## Acompanhamento de aparelhos
+
+1. Cadastre o cliente na opção `1` do menu principal e copie o ID exibido.
+2. Entre na opção `6` e abra uma ordem com o ID do cliente e a descrição do aparelho. Guarde o protocolo gerado.
+3. Consulte o aparelho e sua situação na opção `2` do menu de ordens. Use a opção `3` para avançar o atendimento.
+
+A ordem passa por **Recebido → Em análise → Em reparo → Pronto para retirada → Entregue**. O cadastro, a consulta e o avanço usam o mesmo terminal. O protótipo armazena as ordens em memória e encerra a consulta quando o programa é fechado. O acesso web separado para o cliente e a persistência ficam para próximas etapas.
+
 ## Funcionalidades
 
 O desenvolvimento será dividido em etapas, conforme a evolução do projeto.
@@ -59,6 +79,7 @@ Ao executar a classe `com.assistos.Mains`, o sistema abre o menu de clientes com
 - `3`: Excluir cliente pelo ID.
 - `4`: Atualizar dados do cliente pelo ID.
 - `5`: Buscar cliente pelo ID.
+- `6`: Abrir, consultar e atualizar ordens de serviço.
 - `0`: Sair.
 
 O cadastro reúne nome, CPF, telefone, email e RG. Antes de salvar, o sistema verifica se CPF, email, telefone ou RG já estão associados a outro cadastro. O ID é gerado automaticamente e utilizado nas operações de busca, atualização e exclusão. Na atualização, é possível alterar os dados mantendo o mesmo ID; campos deixados em branco preservam o valor atual.
@@ -79,14 +100,13 @@ O cadastro solicita novamente CPF, telefone, email e RG quando as verificações
 
 - Aprimorar e padronizar as validações de cadastro e atualização, incluindo nome e formato do email.
 - Expandir o tratamento de entradas inválidas para todas as opções do menu (a busca por ID já trata campo vazio com `try/catch`).
-- Ajustar a mensagem de exclusão para informar quando o ID não for encontrado.
 - Garantir que IDs gerados sejam únicos, verificando colisões com os IDs já cadastrados.
 - Adicionar testes automatizados para as operações de cadastro, consulta, atualização e exclusão.
 
 **Funcionalidades futuras**
 
 - Gerenciamento de equipamentos
-- Ordens de serviço
+- Persistência e histórico das ordens de serviço
 - Orçamentos e aprovação de serviços
 - Controle de estoque
 - Autenticação e gerenciamento de usuários
