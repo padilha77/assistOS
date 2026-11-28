@@ -2,20 +2,20 @@ package com.assistos.service;
 
 import com.assistos.model.OrdemServico;
 import com.assistos.model.StatusOrdem;
-import com.assistos.repository.ClienteRepository;
+import com.assistos.service.port.Clientes;
+import com.assistos.service.port.Ordens;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 public class OrdemServicoService {
-    private final ClienteRepository clientes;
-    private final Map<String, OrdemServico> ordens = new HashMap<>();
+    private final Clientes clientes;
+    private final Ordens ordens;
 
-    public OrdemServicoService(ClienteRepository clientes) {
+    public OrdemServicoService(Clientes clientes, Ordens ordens) {
         this.clientes = clientes;
+        this.ordens = ordens;
     }
 
     public OrdemServico abrir(String clienteId, String aparelho) {
@@ -31,19 +31,20 @@ public class OrdemServicoService {
         String protocolo;
         do {
             protocolo = UUID.randomUUID().toString();
-        } while (ordens.containsKey(protocolo));
+        } while (ordens.buscar(protocolo).isPresent());
         OrdemServico ordem = new OrdemServico(protocolo, id, descricao, StatusOrdem.RECEBIDO);
-        ordens.put(protocolo, ordem);
+        ordens.salvar(ordem);
         return ordem;
     }
 
     public Optional<OrdemServico> consultar(String protocolo) {
-        return Optional.ofNullable(ordens.get(normalizar(protocolo)));
+        return ordens.buscar(normalizar(protocolo));
     }
 
     public Optional<OrdemServico> avancar(String protocolo) {
-        return Optional.ofNullable(ordens.computeIfPresent(
-                normalizar(protocolo), (codigo, ordem) -> ordem.avancar()));
+        Optional<OrdemServico> atualizada = consultar(protocolo).map(OrdemServico::avancar);
+        atualizada.ifPresent(ordens::salvar);
+        return atualizada;
     }
 
     private String normalizar(String protocolo) {

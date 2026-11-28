@@ -1,17 +1,22 @@
 package com.assistos.view;
 
 import com.assistos.model.Cliente;
-import com.assistos.repository.ClienteRepository;
+import com.assistos.service.port.Clientes;
 import com.assistos.service.ClienteService;
-import com.assistos.service.OrdemServicoService;
 
 import java.util.List;
 import java.util.Scanner;
 
 public class ClienteMenu {
-    private final ClienteRepository clienteRepository = new ClienteRepository();
-    private final OrdemServicoMenu ordemServicoMenu =
-            new OrdemServicoMenu(new OrdemServicoService(clienteRepository));
+    private final Clientes clienteRepository;
+    private final ClienteService clienteService;
+    private final OrdemServicoMenu ordemServicoMenu;
+
+    public ClienteMenu(Clientes clientes, ClienteService clienteService, OrdemServicoMenu ordens) {
+        this.clienteRepository = clientes;
+        this.clienteService = clienteService;
+        this.ordemServicoMenu = ordens;
+    }
 
     public void menuCliente() {
         System.out.println("====== Bem Vindo ao AssistOS ======");
@@ -35,7 +40,6 @@ public class ClienteMenu {
         switch (opcao) {
             // Cadastrar novo cliente
             case "1":
-                ClienteService clienteService = new ClienteService();
 
 
                 System.out.println("Digite o nome do cliente: ");
@@ -256,7 +260,6 @@ public class ClienteMenu {
         String rg = lerNovoValor(sc, "RG", cadastrado.getRg());
 
         Cliente atualizado = new Cliente(nome, cpf, telefone, email, rg, id);
-        ClienteService clienteService = new ClienteService();
 
         if (clienteService.jaExisteCadastro(atualizado, clienteRepository.listar())) {
             System.out.println("Outro cliente já usa esse CPF, email, telefone ou RG.");

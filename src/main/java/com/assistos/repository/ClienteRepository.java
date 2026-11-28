@@ -6,7 +6,7 @@ import com.assistos.model.Cliente;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClienteRepository {
+public class ClienteRepository implements com.assistos.service.port.Clientes {
 
         private final List<Cliente> clientes = new ArrayList<>();
 

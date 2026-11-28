@@ -1,4 +1,7 @@
-package Test;
+package com.assistos;
+
+import com.assistos.repository.OrdemServicoRepository;
+import org.junit.jupiter.api.Test;
 
 import com.assistos.model.Cliente;
 import com.assistos.model.OrdemServico;
@@ -8,13 +11,14 @@ import com.assistos.service.OrdemServicoService;
 
 import java.util.Locale;
 
-public class Test {
-    public static void main(String[] args) {
+class OrdemServicoTest {
+    @Test
+    void acompanhaOrdemDaAberturaAEntrega() {
         ClienteRepository clientes = new ClienteRepository();
         clientes.salvar(new Cliente("Cliente de teste", "12345678901", "42900000000",
                 "teste@example.com", "123456789", "cliente-1"));
 
-        OrdemServicoService ordens = new OrdemServicoService(clientes);
+        OrdemServicoService ordens = new OrdemServicoService(clientes, new OrdemServicoRepository());
         rejeitar(() -> ordens.abrir("inexistente", "Notebook"));
         rejeitar(() -> ordens.abrir("cliente-1", " "));
 

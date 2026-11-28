@@ -17,31 +17,28 @@ Minha intenção é ir além de um projeto de portfólio. Quero desenvolver uma 
 ## Tecnologias
 
 **Atualmente:**
-- Java
+- Java 21, Spring Boot 4.1.2, Maven e JUnit Jupiter
 - Programação Orientada a Objetos (POO)
 - Collections Framework
 - Git e GitHub
 
 **Planejadas para as próximas versões:**
-- Spring Boot
 - PostgreSQL
 - Spring Data JPA
 - Spring Security
 - HTML, CSS e JavaScript
 - Docker
-- Testes automatizados
 
 ## Como executar
 
-Com o JDK 21 instalado, execute na raiz do repositório pelo PowerShell:
+Com JDK 21 e Maven 3.9 instalados, abra o terminal na pasta do `pom.xml` e execute:
 
 ```powershell
-$fontes = Get-ChildItem src -Recurse -Filter *.java
-javac -encoding UTF-8 -d out $fontes.FullName
-java -cp out com.assistos.Mains
+mvn clean package
+java -jar target/assistos-0.1.0.jar
 ```
 
-Para verificar o fluxo de ordens de serviço após compilar, execute `java -cp out Test.Test`.
+O primeiro comando compila, executa os testes e gera o JAR. O segundo abre o menu interativo. Para rodar apenas os testes, use `mvn test`. No IntelliJ, abra o projeto pelo `pom.xml` e execute a classe `com.assistos.Mains`.
 
 ## Acompanhamento de aparelhos
 
@@ -116,14 +113,16 @@ O cadastro solicita novamente CPF, telefone, email e RG quando as verificações
 
 ## Arquitetura
 
-O projeto utiliza uma organização por responsabilidades, separando:
+O código da aplicação fica em `src/main/java/com/assistos`. Para acompanhar uma consulta de aparelho, siga esta sequência:
 
-- `model`: entidades e representação dos dados.
-- `repository`: armazenamento e acesso aos dados.
-- `service`: regras de negócio, como geração de IDs e verificação de dados duplicados.
-- `view`: interação com o usuário.
+1. `view/OrdemServicoMenu.java` lê o protocolo digitado e mostra o resultado no terminal.
+2. `service/OrdemServicoService.java` normaliza o protocolo e pede a ordem pela interface `service/port/Ordens.java`. Essa interface define as operações de busca e gravação usadas pelo serviço.
+3. `repository/OrdemServicoRepository.java` implementa essas operações com um mapa em memória. Para clientes, o contrato é `service/port/Clientes.java` e a implementação é `repository/ClienteRepository.java`.
+4. `model/OrdemServico.java` representa a ordem. `model/StatusOrdem.java` define as etapas e qual vem a seguir.
 
-A estrutura será aprimorada conforme novas tecnologias forem incorporadas.
+Em `Mains.java`, os métodos com `@Bean` dizem ao Spring quais objetos criar e como conectá-los. As regras da ordem usam Java puro. Assim, trocar a implementação do armazenamento exige alterar a configuração e implementar o contrato existente.
+
+O teste em `src/test/java/com/assistos/OrdemServicoTest.java` exercita essas regras com os repositórios em memória, desde a abertura até a entrega.
 
 ## Evolução do projeto
 
