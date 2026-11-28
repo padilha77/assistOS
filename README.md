@@ -71,10 +71,13 @@ A geração ainda não garante a ausência de colisões entre identificadores. E
 
 Os dados são armazenados apenas em memória durante a execução. Ao encerrar o programa, os cadastros são perdidos.
 
+### Atualização de situação — 09/11/2026
+
+O cadastro solicita novamente CPF, telefone, email e RG quando as verificações atuais detectam dados inválidos ou duplicados. CPF e telefone exigem 11 dígitos e RG exige 9; o email exige preenchimento, mas ainda não tem validação de formato. A atualização também impede duplicados de outros clientes e preserva campos deixados em branco. Essas constatações são de leitura do código; a execução integral dos fluxos ainda precisa ser registrada.
+
 ### Melhorias pendentes nesta versão
 
-- Aprimorar as validações de cadastro e aplicá-las também à atualização.
-- Verificar CPF, email, telefone e RG duplicados também durante a atualização.
+- Aprimorar e padronizar as validações de cadastro e atualização, incluindo nome e formato do email.
 - Expandir o tratamento de entradas inválidas para todas as opções do menu (a busca por ID já trata campo vazio com `try/catch`).
 - Ajustar a mensagem de exclusão para informar quando o ID não for encontrado.
 - Garantir que IDs gerados sejam únicos, verificando colisões com os IDs já cadastrados.
