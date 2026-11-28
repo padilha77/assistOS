@@ -3,12 +3,15 @@ package com.assistos.view;
 import com.assistos.model.Cliente;
 import com.assistos.repository.ClienteRepository;
 import com.assistos.service.ClienteService;
+import com.assistos.service.OrdemServicoService;
 
 import java.util.List;
 import java.util.Scanner;
 
 public class ClienteMenu {
     private final ClienteRepository clienteRepository = new ClienteRepository();
+    private final OrdemServicoMenu ordemServicoMenu =
+            new OrdemServicoMenu(new OrdemServicoService(clienteRepository));
 
     public void menuCliente() {
         System.out.println("====== Bem Vindo ao AssistOS ======");
@@ -20,6 +23,7 @@ public class ClienteMenu {
         System.out.println("3. Excluir Cliente ");
         System.out.println("4. Atualizar Dados do Cliente ");
         System.out.println("5. Buscar Cliente por ID ");
+        System.out.println("6. Ordens de serviço");
         System.out.println("0. Sair ");
         System.out.println("Escolha uma das opções acima: ");
 
@@ -217,7 +221,11 @@ public class ClienteMenu {
                 }
                 break;
 
-            // Sair/enecerrar programa
+            case "6":
+                ordemServicoMenu.exibir(sc);
+                break;
+
+            // Encerrar programa
             case "0":
                 System.out.println("Saindo...");
                 return;
