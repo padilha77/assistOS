@@ -35,9 +35,13 @@ public class ClienteMenu {
 
 
                 System.out.println("Digite o nome do cliente: ");
-                String nome = sc.nextLine();
+                if (!sc.hasNextLine()) {
+                    return;
+                }
+                String nome = sc.nextLine().strip();
                 if (nome.isBlank()) {
-                    throw new IllegalArgumentException("Por favor preencha esse campo!");
+                    System.out.println("Informe o nome do cliente.");
+                    break;
                 }
 
                 // cpf
