@@ -155,6 +155,10 @@ public class ClienteMenu {
             // Listar clientes
             case "2": System.out.println("====== Listar clientes ======");
                 List<Cliente> clientes = clienteRepository.listar();
+                if (clientes.isEmpty()) {
+                    System.out.println("Nenhum cliente cadastrado.");
+                    break;
+                }
                 for (Cliente c : clientes) {
                     exibirDadosCliente(c);
                 }
