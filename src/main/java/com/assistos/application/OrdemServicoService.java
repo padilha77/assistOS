@@ -1,10 +1,10 @@
-package com.assistos.service;
+package com.assistos.application;
 
 import com.assistos.domain.OrdemServico;
 
 import com.assistos.domain.StatusOrdem;
-import com.assistos.service.port.Clientes;
-import com.assistos.service.port.Ordens;
+import com.assistos.application.port.Clientes;
+import com.assistos.application.port.Ordens;
 
 import java.util.Locale;
 import java.util.Optional;

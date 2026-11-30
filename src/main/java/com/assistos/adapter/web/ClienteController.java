@@ -1,7 +1,7 @@
-package com.assistos.controller;
+package com.assistos.adapter.web;
 
 import com.assistos.domain.Cliente;
-import com.assistos.service.ClienteService;
+import com.assistos.application.ClienteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;

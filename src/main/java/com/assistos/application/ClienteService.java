@@ -1,7 +1,7 @@
-package com.assistos.service;
+package com.assistos.application;
 
 import com.assistos.domain.Cliente;
-import com.assistos.service.port.Clientes;
+import com.assistos.application.port.Clientes;
 
 import java.security.SecureRandom;
 import java.util.List;

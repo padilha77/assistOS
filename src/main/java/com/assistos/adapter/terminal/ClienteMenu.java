@@ -1,7 +1,7 @@
-package com.assistos.view;
+package com.assistos.adapter.terminal;
 
 import com.assistos.domain.Cliente;
-import com.assistos.service.ClienteService;
+import com.assistos.application.ClienteService;
 
 import java.util.NoSuchElementException;
 import java.util.Scanner;

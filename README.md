@@ -109,7 +109,7 @@ O cadastro solicita novamente CPF, telefone, email e RG quando as verificações
 
 ## Arquitetura
 
-As interfaces de entrada em `view` (terminal) e `controller` (HTTP) chamam os serviços em `service`. Os serviços usam os modelos Java em `domain` e os contratos de armazenamento em `service/port`. Os adaptadores em `repository` traduzem esses modelos para as entidades JPA de `entity`. A migração em `src/main/resources/db/migration` cria as tabelas.
+O domínio em `domain` contém os modelos Java. A camada `application` implementa os casos de uso e define os contratos de armazenamento em `application.port`. Os adaptadores de entrada em `adapter.terminal` e `adapter.web` chamam os casos de uso. O adaptador em `adapter.persistence` implementa os contratos usando JPA. A classe `Mains` conecta os componentes. Execute `mvn clean verify` para validar as dependências entre camadas e as regras de acesso à API.
 
 O terminal usa H2 em memória por padrão. Para conservar os dados entre execuções, configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` para um banco PostgreSQL do projeto. O Flyway aplica a migração na inicialização.
 

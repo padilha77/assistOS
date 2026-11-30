@@ -1,4 +1,4 @@
-package com.assistos.entity;
+package com.assistos.adapter.persistence.entity;
 
 import com.assistos.domain.Cliente;
 import jakarta.persistence.Entity;

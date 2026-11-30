@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import com.assistos.domain.Cliente;
 import com.assistos.domain.StatusOrdem;
-import com.assistos.repository.ClienteRepository;
-import com.assistos.service.OrdemServicoService;
+import com.assistos.adapter.persistence.repository.ClienteRepository;
+import com.assistos.application.OrdemServicoService;
 
 import java.util.Locale;
 

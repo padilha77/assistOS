@@ -1,4 +1,4 @@
-package com.assistos.service.port;
+package com.assistos.application.port;
 
 import com.assistos.domain.Cliente;
 import java.util.List;

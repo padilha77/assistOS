@@ -1,11 +1,11 @@
 package com.assistos;
 
-import com.assistos.service.ClienteService;
-import com.assistos.service.OrdemServicoService;
-import com.assistos.service.port.Clientes;
-import com.assistos.service.port.Ordens;
-import com.assistos.view.ClienteMenu;
-import com.assistos.view.OrdemServicoMenu;
+import com.assistos.application.ClienteService;
+import com.assistos.application.OrdemServicoService;
+import com.assistos.application.port.Clientes;
+import com.assistos.application.port.Ordens;
+import com.assistos.adapter.terminal.ClienteMenu;
+import com.assistos.adapter.terminal.OrdemServicoMenu;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;

@@ -1,4 +1,4 @@
-package com.assistos.entity;
+package com.assistos.adapter.persistence.entity;
 
 import com.assistos.domain.OrdemServico;
 import com.assistos.domain.StatusOrdem;

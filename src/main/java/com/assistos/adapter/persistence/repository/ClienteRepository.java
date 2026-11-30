@@ -1,8 +1,8 @@
-package com.assistos.repository;
+package com.assistos.adapter.persistence.repository;
 
 import com.assistos.domain.Cliente;
-import com.assistos.entity.ClienteEntity;
-import com.assistos.service.port.Clientes;
+import com.assistos.adapter.persistence.entity.ClienteEntity;
+import com.assistos.application.port.Clientes;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

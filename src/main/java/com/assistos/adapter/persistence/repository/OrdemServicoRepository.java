@@ -1,8 +1,8 @@
-package com.assistos.repository;
+package com.assistos.adapter.persistence.repository;
 
 import com.assistos.domain.OrdemServico;
-import com.assistos.entity.OrdemEntity;
-import com.assistos.service.port.Ordens;
+import com.assistos.adapter.persistence.entity.OrdemEntity;
+import com.assistos.application.port.Ordens;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

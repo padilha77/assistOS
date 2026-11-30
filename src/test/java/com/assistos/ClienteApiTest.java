@@ -1,7 +1,7 @@
 package com.assistos;
 
 import com.assistos.domain.Cliente;
-import com.assistos.service.ClienteService;
+import com.assistos.application.ClienteService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,7 +35,8 @@ class ClienteApiTest {
         http.perform(get("/clientes/{id}", inicial.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Lima"))
-                .andExpect(jsonPath("$.cpf").doesNotExist());
+                .andExpect(jsonPath("$.id").value(inicial.id()))
+                .andExpect(jsonPath("$.*", org.hamcrest.Matchers.hasSize(2)));
         http.perform(get("/clientes/{id}", inicial.id())
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("visitante")))
                 .andExpect(status().isForbidden());

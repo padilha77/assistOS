@@ -1,8 +1,8 @@
-package com.assistos.view;
+package com.assistos.adapter.terminal;
 
 import com.assistos.domain.OrdemServico;
 
-import com.assistos.service.OrdemServicoService;
+import com.assistos.application.OrdemServicoService;
 
 import java.util.Optional;
 import java.util.Scanner;
