@@ -1,61 +1,49 @@
 package com.assistos.repository;
 
-import com.assistos.model.Cliente;
+import com.assistos.domain.Cliente;
+import com.assistos.entity.ClienteEntity;
+import com.assistos.service.port.Clientes;
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-
-import java.util.ArrayList;
 import java.util.List;
 
-public class ClienteRepository implements com.assistos.service.port.Clientes {
+@Repository
+@Transactional
+public class ClienteRepository implements Clientes {
+    private final EntityManager dados;
 
-        private final List<Cliente> clientes = new ArrayList<>();
+    public ClienteRepository(EntityManager dados) {
+        this.dados = dados;
+    }
 
-        // salvar dados do cliente
-        public void salvar(Cliente cliente) {
+    public void salvar(Cliente cliente) {
+        dados.persist(new ClienteEntity(cliente));
+    }
 
-            this.clientes.add(cliente);
+    public List<Cliente> listar() {
+        return dados.createQuery("select c from ClienteEntity c order by c.nome, c.id", ClienteEntity.class)
+                .getResultList().stream().map(ClienteEntity::toDomain).toList();
+    }
 
+    public Cliente buscarPorId(String id) {
+        ClienteEntity entidade = dados.find(ClienteEntity.class, id);
+        return entidade == null ? null : entidade.toDomain();
+    }
+
+    public void excluir(String id) {
+        ClienteEntity entidade = dados.find(ClienteEntity.class, id);
+        if (entidade != null) {
+            dados.remove(entidade);
         }
+    }
 
-        // listar todos os clientes
-        public List<Cliente> listar() {
-
-            return List.copyOf(clientes);
-
+    public boolean atualizar(Cliente cliente) {
+        if (dados.find(ClienteEntity.class, cliente.id()) == null) {
+            return false;
         }
-
-        // excluir cliente
-        public void excluir(String id) {
-        Cliente cliente = buscarPorId(id);
-
-        if (cliente == null) {
-            return;
-        }
-            clientes.remove(cliente);
-        }
-
-        // buscar cliente por ID
-        public Cliente buscarPorId(String id) {
-            for (Cliente cliente : clientes) {
-                if (cliente.getId().equals(id)) {
-                    return cliente;
-                }
-            }
-            return null;
-        }
-
-        // aualizar dados do cliente
-        public boolean atualizar(Cliente cliente) {
-            Cliente cadastrado = buscarPorId(cliente.getId());
-            if (cadastrado == null) {
-                return false;
-            }
-
-            cadastrado.setNome(cliente.getNome());
-            cadastrado.setCpf(cliente.getCpf());
-            cadastrado.setTelefone(cliente.getTelefone());
-            cadastrado.setEmail(cliente.getEmail());
-            cadastrado.setRg(cliente.getRg());
-            return true;
-        }
+        dados.merge(new ClienteEntity(cliente));
+        return true;
+    }
 }

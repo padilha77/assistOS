@@ -17,15 +17,12 @@ Minha intenção é ir além de um projeto de portfólio. Quero desenvolver uma 
 ## Tecnologias
 
 **Atualmente:**
-- Java 21, Spring Boot 4.1.2, Maven e JUnit Jupiter
+- Java 21, Spring Boot 4.2.0, Maven e JUnit Jupiter
 - Programação Orientada a Objetos (POO)
-- Collections Framework
+- JPA, Flyway, H2 e driver PostgreSQL
 - Git e GitHub
 
 **Planejadas para as próximas versões:**
-- PostgreSQL
-- Spring Data JPA
-- Spring Security
 - HTML, CSS e JavaScript
 - Docker
 
@@ -46,7 +43,7 @@ O primeiro comando compila, executa os testes e gera o JAR. O segundo abre o men
 2. Entre na opção `6` e abra uma ordem com o ID do cliente e a descrição do aparelho. Guarde o protocolo gerado.
 3. Consulte o aparelho e sua situação na opção `2` do menu de ordens. Use a opção `3` para avançar o atendimento.
 
-A ordem passa por **Recebido → Em análise → Em reparo → Pronto para retirada → Entregue**. O cadastro, a consulta e o avanço usam o mesmo terminal. O protótipo armazena as ordens em memória e encerra a consulta quando o programa é fechado. O acesso web separado para o cliente e a persistência ficam para próximas etapas.
+A ordem passa por **Recebido → Em análise → Em reparo → Pronto para retirada → Entregue**. O cadastro, a consulta e o avanço usam o mesmo terminal. O protótipo armazena as ordens em memória e encerra a consulta quando o programa é fechado. A seção Arquitetura descreve os modos de execução e a conexão com PostgreSQL.
 
 ## Funcionalidades
 
@@ -85,9 +82,9 @@ O cadastro reúne nome, CPF, telefone, email e RG. Antes de salvar, o sistema ve
 
 O método `gerarId()`, em `ClienteService`, utiliza `SecureRandom` para gerar um número, convertido em `String` e associado ao cliente durante o cadastro. O ID é exibido no terminal.
 
-A geração ainda não garante a ausência de colisões entre identificadores. Essa verificação faz parte das melhorias planejadas.
+O serviço verifica se o ID está disponível antes do cadastro.
 
-Os dados são armazenados apenas em memória durante a execução. Ao encerrar o programa, os cadastros são perdidos.
+Na configuração padrão, os dados ficam no H2 em memória. Ao encerrar o programa, os cadastros são perdidos.
 
 ### Atualização de situação — 09/11/2026
 
@@ -97,7 +94,6 @@ O cadastro solicita novamente CPF, telefone, email e RG quando as verificações
 
 - Aprimorar e padronizar as validações de cadastro e atualização, incluindo nome e formato do email.
 - Expandir o tratamento de entradas inválidas para todas as opções do menu (a busca por ID já trata campo vazio com `try/catch`).
-- Garantir que IDs gerados sejam únicos, verificando colisões com os IDs já cadastrados.
 - Adicionar testes automatizados para as operações de cadastro, consulta, atualização e exclusão.
 
 **Funcionalidades futuras**
@@ -113,16 +109,11 @@ O cadastro solicita novamente CPF, telefone, email e RG quando as verificações
 
 ## Arquitetura
 
-O código da aplicação fica em `src/main/java/com/assistos`. Para acompanhar uma consulta de aparelho, siga esta sequência:
+As interfaces de entrada em `view` (terminal) e `controller` (HTTP) chamam os serviços em `service`. Os serviços usam os modelos Java em `domain` e os contratos de armazenamento em `service/port`. Os adaptadores em `repository` traduzem esses modelos para as entidades JPA de `entity`. A migração em `src/main/resources/db/migration` cria as tabelas.
 
-1. `view/OrdemServicoMenu.java` lê o protocolo digitado e mostra o resultado no terminal.
-2. `service/OrdemServicoService.java` normaliza o protocolo e pede a ordem pela interface `service/port/Ordens.java`. Essa interface define as operações de busca e gravação usadas pelo serviço.
-3. `repository/OrdemServicoRepository.java` implementa essas operações com um mapa em memória. Para clientes, o contrato é `service/port/Clientes.java` e a implementação é `repository/ClienteRepository.java`.
-4. `model/OrdemServico.java` representa a ordem. `model/StatusOrdem.java` define as etapas e qual vem a seguir.
+O terminal usa H2 em memória por padrão. Para conservar os dados entre execuções, configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` para um banco PostgreSQL do projeto. O Flyway aplica a migração na inicialização.
 
-Em `Mains.java`, os métodos com `@Bean` dizem ao Spring quais objetos criar e como conectá-los. As regras da ordem usam Java puro. Assim, trocar a implementação do armazenamento exige alterar a configuração e implementar o contrato existente.
-
-O teste em `src/test/java/com/assistos/OrdemServicoTest.java` exercita essas regras com os repositórios em memória, desde a abertura até a entrega.
+Para iniciar o modo web, execute `java -jar target/assistos-0.1.0.jar --spring.main.web-application-type=servlet`. A consulta autenticada `GET /clientes/{id}` retorna ID e nome. Para consultar pela API os clientes cadastrados pelo terminal, use o mesmo banco persistente nos dois modos. O Spring Security aceita as credenciais configuradas em `SPRING_SECURITY_USER_NAME` e `SPRING_SECURITY_USER_PASSWORD`.
 
 ## Evolução do projeto
 

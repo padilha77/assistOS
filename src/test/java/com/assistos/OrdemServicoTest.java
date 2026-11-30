@@ -1,24 +1,31 @@
 package com.assistos;
 
-import com.assistos.repository.OrdemServicoRepository;
+import com.assistos.domain.OrdemServico;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.junit.jupiter.api.Test;
 
-import com.assistos.model.Cliente;
-import com.assistos.model.OrdemServico;
-import com.assistos.model.StatusOrdem;
+import com.assistos.domain.Cliente;
+import com.assistos.domain.StatusOrdem;
 import com.assistos.repository.ClienteRepository;
 import com.assistos.service.OrdemServicoService;
 
 import java.util.Locale;
 
+@SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
+@Transactional
 class OrdemServicoTest {
+    @Autowired ClienteRepository clientes;
+    @Autowired OrdemServicoService ordens;
+
     @Test
     void acompanhaOrdemDaAberturaAEntrega() {
-        ClienteRepository clientes = new ClienteRepository();
         clientes.salvar(new Cliente("Cliente de teste", "12345678901", "42900000000",
                 "teste@example.com", "123456789", "cliente-1"));
 
-        OrdemServicoService ordens = new OrdemServicoService(clientes, new OrdemServicoRepository());
         rejeitar(() -> ordens.abrir("inexistente", "Notebook"));
         rejeitar(() -> ordens.abrir("cliente-1", " "));
 

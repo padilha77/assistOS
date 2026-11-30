@@ -1,6 +1,7 @@
 package com.assistos.service.port;
 
-import com.assistos.model.OrdemServico;
+import com.assistos.domain.OrdemServico;
+
 import java.util.Optional;
 
 public interface Ordens {

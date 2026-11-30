@@ -1,7 +1,8 @@
 package com.assistos.service;
 
-import com.assistos.model.OrdemServico;
-import com.assistos.model.StatusOrdem;
+import com.assistos.domain.OrdemServico;
+
+import com.assistos.domain.StatusOrdem;
 import com.assistos.service.port.Clientes;
 import com.assistos.service.port.Ordens;
 

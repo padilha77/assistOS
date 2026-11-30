@@ -1,7 +1,5 @@
 package com.assistos;
 
-import com.assistos.repository.ClienteRepository;
-import com.assistos.repository.OrdemServicoRepository;
 import com.assistos.service.ClienteService;
 import com.assistos.service.OrdemServicoService;
 import com.assistos.service.port.Clientes;
@@ -11,23 +9,25 @@ import com.assistos.view.OrdemServicoMenu;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnNotWebApplication;
+import org.springframework.boot.CommandLineRunner;
 
 @SpringBootApplication
 public class Mains {
     public static void main(String[] args) {
-        try (var contexto = SpringApplication.run(Mains.class, args)) {
-            contexto.getBean(ClienteMenu.class).menuCliente();
-        }
+        SpringApplication.run(Mains.class, args);
     }
 
     @Bean
-    Clientes clientes() {
-        return new ClienteRepository();
+    @ConditionalOnNotWebApplication
+    @org.springframework.context.annotation.Profile("!test")
+    CommandLineRunner terminal(ClienteMenu menu) {
+        return args -> menu.menuCliente();
     }
 
     @Bean
-    Ordens ordens() {
-        return new OrdemServicoRepository();
+    ClienteService clienteService(Clientes clientes) {
+        return new ClienteService(clientes);
     }
 
     @Bean
@@ -36,7 +36,7 @@ public class Mains {
     }
 
     @Bean
-    ClienteMenu clienteMenu(Clientes clientes, OrdemServicoService ordens) {
-        return new ClienteMenu(clientes, new ClienteService(), new OrdemServicoMenu(ordens));
+    ClienteMenu clienteMenu(ClienteService clientes, OrdemServicoService ordens) {
+        return new ClienteMenu(clientes, new OrdemServicoMenu(ordens));
     }
 }

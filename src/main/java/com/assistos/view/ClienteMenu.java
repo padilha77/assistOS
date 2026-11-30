@@ -1,293 +1,124 @@
 package com.assistos.view;
 
-import com.assistos.model.Cliente;
-import com.assistos.service.port.Clientes;
+import com.assistos.domain.Cliente;
 import com.assistos.service.ClienteService;
 
-import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.util.function.Function;
 
 public class ClienteMenu {
-    private final Clientes clienteRepository;
-    private final ClienteService clienteService;
-    private final OrdemServicoMenu ordemServicoMenu;
+    private final ClienteService clientes;
+    private final OrdemServicoMenu ordens;
 
-    public ClienteMenu(Clientes clientes, ClienteService clienteService, OrdemServicoMenu ordens) {
-        this.clienteRepository = clientes;
-        this.clienteService = clienteService;
-        this.ordemServicoMenu = ordens;
+    public ClienteMenu(ClienteService clientes, OrdemServicoMenu ordens) {
+        this.clientes = clientes;
+        this.ordens = ordens;
     }
 
     public void menuCliente() {
-        System.out.println("====== Bem Vindo ao AssistOS ======");
-        Scanner sc = new Scanner(System.in);
+        Scanner entrada = new Scanner(System.in);
+        System.out.println("====== Bem-vindo ao AssistOS ======");
         while (true) {
-
-        System.out.println("1. Cadastrar Cliente ");
-        System.out.println("2. Listar Clientes ");
-        System.out.println("3. Excluir Cliente ");
-        System.out.println("4. Atualizar Dados do Cliente ");
-        System.out.println("5. Buscar Cliente por ID ");
-        System.out.println("6. Ordens de serviço");
-        System.out.println("0. Sair ");
-        System.out.println("Escolha uma das opções acima: ");
-
-        if (!sc.hasNextLine()) {
-            return;
-        }
-        String opcao = sc.nextLine().trim();
-
-        switch (opcao) {
-            // Cadastrar novo cliente
-            case "1":
-
-
-                System.out.println("Digite o nome do cliente: ");
-                if (!sc.hasNextLine()) {
-                    return;
+            System.out.println("""
+                    1. Cadastrar cliente
+                    2. Listar clientes
+                    3. Excluir cliente
+                    4. Atualizar dados do cliente
+                    5. Buscar cliente por ID
+                    6. Ordens de serviço
+                    0. Sair""");
+            try {
+                switch (ler(entrada, "Escolha uma opção:")) {
+                    case "1" -> cadastrar(entrada);
+                    case "2" -> listar();
+                    case "3" -> excluir(entrada);
+                    case "4" -> atualizar(entrada);
+                    case "5" -> exibir(buscar(entrada));
+                    case "6" -> ordens.exibir(entrada);
+                    case "0" -> { return; }
+                    default -> System.out.println("Opção inválida.");
                 }
-                String nome = sc.nextLine().strip();
-                if (nome.isBlank()) {
-                    System.out.println("Informe o nome do cliente.");
-                    break;
-                }
-
-                // cpf
-                String cpf;
-                while (true) {
-                    System.out.println("Digite o cpf do cliente: ");
-                    if (!sc.hasNextLine()) {
-                        return;
-                    }
-                    cpf = sc.nextLine().trim();
-
-                    if (!cpf.matches("[0-9]{11}")) {
-                        System.out.println("Erro: o CPF deve conter exatamente 11 digitos, sem pontos ou traços!");
-                        continue;
-                    }
-
-                    if (clienteService.cpfJaExiste(cpf, clienteRepository.listar())) {
-                        System.out.println("CPF já está em uso, digite outro.");
-                        continue;
-                    }
-
-                    break;
-                }
-
-                // tel
-                String telefone;
-                while (true) {
-                    System.out.println("Digite o telefone do cliente: ");
-                    if (!sc.hasNextLine()) {
-                        return;
-                    }
-                    telefone = sc.nextLine().trim();
-
-                    if (telefone.isBlank()) {
-                        System.out.println("Por favor preencha esse campo!");
-                        continue;
-                    } else if (!telefone.matches("^[0-9]{11}$")) {
-                        System.out.println("Erro: o telefone deve conter exatamente 11 digitos, sem pontos ou traços!");
-                        continue;
-                    }
-                    if (clienteService.telefoneJaExiste(telefone, clienteRepository.listar())) {
-                        System.out.println("Telefone já está em uso, digite outro.");
-                        continue;
-                    }
-                    break;
-                }
-
-                // email
-                String email;
-                while (true) {
-                    System.out.println("Digite o email do cliente: ");
-                    if (!sc.hasNextLine()) {
-                        return;
-                    }
-                    email = sc.nextLine().trim();
-
-                    if (email.isBlank()) {
-                        System.out.println("Por favor preencha esse campo!");
-                        continue;
-                    }
-                    if (clienteService.emailJaExiste(email, clienteRepository.listar())) {
-                        System.out.println("Este email já está em uso, digite outro.");
-                        continue;
-                    }
-                    break;
-                }
-
-                // rg
-                String rg;
-                while(true) {
-                    System.out.println("Digite o rg do cliente: ");
-                    if (!sc.hasNextLine()) {
-                        return;
-                    }
-                    rg = sc.nextLine().trim();
-
-                    if (rg.isBlank()) {
-                        System.out.println("Por favor preencha esse campo!");
-                        continue;
-                    } else if (!rg.matches("^[0-9]{9}$")) {
-                        System.out.println("Erro: o RG deve conter exatamente 9 digitos, sem pontos ou traços!");
-                        continue;
-                    }
-                    if (clienteService.rgJaExiste(rg, clienteRepository.listar())) {
-                        System.out.println("RG já está em uso, digite outro.");
-                        continue;
-                    }
-                    break;
-                }
-
-                // verifica se já existe cliente cadastrado com ese cpf, email, telefone ou rg
-                Cliente dadosInformado = new Cliente(nome, cpf, telefone, email, rg, "");
-                if (clienteService.jaExisteCadastro(dadosInformado, clienteRepository.listar())){
-                    System.out.println("Já existe um cliente com esse CPF, email, telefone ou RG.");
-                    break;
-                }
-
-                // ID
-
-                String id = clienteService.gerarId();
-
-                Cliente cliente = new Cliente(nome, cpf, telefone, email, rg, id);   // retirado id do construtor
-
-                clienteRepository.salvar(cliente);
-
-                System.out.println("Cliente cadastrado com sucesso!");
-                System.out.println("ID do cliente: " + id);
-                System.out.println("==============================");
-                break;
-
-            // Listar clientes
-            case "2": System.out.println("====== Listar clientes ======");
-                List<Cliente> clientes = clienteRepository.listar();
-                if (clientes.isEmpty()) {
-                    System.out.println("Nenhum cliente cadastrado.");
-                    break;
-                }
-                for (Cliente c : clientes) {
-                    exibirDadosCliente(c);
-                }
-                break;
-            // Excluir cliente
-            case "3":
-
-                System.out.println("Digite o ID do cliente que deseja excluir: ");
-                if (!sc.hasNextLine()) {
-                    return;
-                }
-                String idExcluir = sc.nextLine().strip();
-                if (idExcluir.isBlank()) {
-                    System.out.println("Informe o ID do cliente.");
-                    break;
-                }
-                if (clienteRepository.buscarPorId(idExcluir) == null) {
-                    System.out.println("Cliente não encontrado.");
-                    break;
-                }
-                clienteRepository.excluir(idExcluir);
-
-                System.out.println("Cliente excluído com sucesso!");
-                System.out.println("==============================" );
-                break;
-
-            // Atualizar dados do cliente
-            case "4":
-                atualizarCliente(sc);
-                break;
-
-
-            // Buscar cliente
-            case "5":
-                try {
-                    System.out.println("Digite o ID do cliente: ");
-                    String idCliente = sc.nextLine().trim();
-
-                    if (idCliente.isBlank()) {
-                        throw new IllegalArgumentException("Por favor preencha esse campo!");
-                    }
-
-                    Cliente clienteEncontrado = clienteRepository.buscarPorId(idCliente);
-
-                    if (clienteEncontrado != null) {
-                        exibirDadosCliente(clienteEncontrado);
-                        System.out.println("==============================");
-                    } else {
-                        System.out.println("Cliente não encontrado!");
-                        System.out.println("==============================");
-                    }
-
-                }catch (IllegalArgumentException e) {
-                    System.out.println("Erro: " + e.getMessage());
-                    System.out.println("==============================");
-                }
-                break;
-
-            case "6":
-                ordemServicoMenu.exibir(sc);
-                break;
-
-            // Encerrar programa
-            case "0":
-                System.out.println("Saindo...");
+            } catch (IllegalArgumentException erro) {
+                System.out.println(erro.getMessage());
+            } catch (NoSuchElementException fimDaEntrada) {
                 return;
-
-            default:
-                System.out.println("Opção inválida.");
-
+            }
         }
-        }
-
     }
 
-    private void atualizarCliente(Scanner sc) {
-        System.out.println("Digite o ID do cliente que deseja atualizar: ");
-        String id = sc.nextLine().trim();
-        Cliente cadastrado = clienteRepository.buscarPorId(id);
-        if (cadastrado == null) {
-            System.out.println("Cliente não encontrado.");
-            System.out.println("==============================");
-            return;
+    private void cadastrar(Scanner entrada) {
+        String nome = ler(entrada, "Nome:");
+        if (nome.isEmpty()) {
+            throw new IllegalArgumentException("Informe o nome do cliente.");
         }
+        String cpf = lerCampo(entrada, "CPF", "[0-9]{11}", Cliente::cpf);
+        String telefone = lerCampo(entrada, "Telefone", "[0-9]{11}", Cliente::telefone);
+        String email = lerCampo(entrada, "Email", ".+", Cliente::email);
+        String rg = lerCampo(entrada, "RG", "[0-9]{9}", Cliente::rg);
+        Cliente cliente = clientes.cadastrar(nome, cpf, telefone, email, rg);
+        System.out.println("Cliente cadastrado com sucesso! ID do cliente: " + cliente.id());
+    }
 
+    private String lerCampo(Scanner entrada, String rotulo, String formato, Function<Cliente, String> campo) {
+        while (true) {
+            String valor = ler(entrada, rotulo + ":");
+            if (!valor.matches(formato)) {
+                System.out.println(rotulo + " inválido. Tente novamente.");
+            } else if (clientes.listar().stream().map(campo).anyMatch(valor::equalsIgnoreCase)) {
+                System.out.println(rotulo + " já está em uso.");
+            } else {
+                return valor;
+            }
+        }
+    }
+
+    private Cliente buscar(Scanner entrada) {
+        String id = ler(entrada, "ID do cliente:");
+        Cliente cliente = clientes.buscarPorId(id);
+        if (cliente == null) {
+            throw new IllegalArgumentException("Cliente não encontrado.");
+        }
+        return cliente;
+    }
+
+    private void listar() {
+        var cadastrados = clientes.listar();
+        if (cadastrados.isEmpty()) {
+            System.out.println("Nenhum cliente cadastrado.");
+        }
+        cadastrados.forEach(this::exibir);
+    }
+
+    private void excluir(Scanner entrada) {
+        clientes.excluir(buscar(entrada).id());
+        System.out.println("Cliente excluído com sucesso!");
+    }
+
+    private void atualizar(Scanner entrada) {
+        Cliente atual = buscar(entrada);
         System.out.println("Deixe em branco para manter o valor atual.");
-        String nome = lerNovoValor(sc, "Nome", cadastrado.getNome());
-        String cpf = lerNovoValor(sc, "CPF", cadastrado.getCpf());
-        String telefone = lerNovoValor(sc, "Telefone", cadastrado.getTelefone());
-        String email = lerNovoValor(sc, "Email", cadastrado.getEmail());
-        String rg = lerNovoValor(sc, "RG", cadastrado.getRg());
-
-        Cliente atualizado = new Cliente(nome, cpf, telefone, email, rg, id);
-
-        if (clienteService.jaExisteCadastro(atualizado, clienteRepository.listar())) {
-            System.out.println("Outro cliente já usa esse CPF, email, telefone ou RG.");
-            return;
-        }
-        if (clienteRepository.atualizar(atualizado)) {
-            System.out.println("Cliente atualizado com sucesso!");
-            System.out.println("==============================");
-        } else {
-            System.out.println("Cliente não encontrado.");
-            System.out.println("==============================");
-        }
+        Cliente novo = new Cliente(
+                editar(entrada, "Nome", atual.nome()),
+                editar(entrada, "CPF", atual.cpf()),
+                editar(entrada, "Telefone", atual.telefone()),
+                editar(entrada, "Email", atual.email()),
+                editar(entrada, "RG", atual.rg()), atual.id());
+        System.out.println(clientes.atualizar(novo) ? "Cliente atualizado com sucesso!" : "Cliente não encontrado.");
     }
 
-    private String lerNovoValor(Scanner sc, String campo, String valorAtual) {
-        System.out.println(campo + " (atual: " + valorAtual + "): ");
-        String novoValor = sc.nextLine().trim();
-        return novoValor.isEmpty() ? valorAtual : novoValor;
+    private String editar(Scanner entrada, String campo, String atual) {
+        String valor = ler(entrada, campo + " (atual: " + atual + "):");
+        return valor.isEmpty() ? atual : valor;
     }
 
-    private void exibirDadosCliente(Cliente cliente) {
-        System.out.println("Nome: " + cliente.getNome());
-        System.out.println("CPF: " + cliente.getCpf());
-        System.out.println("RG: " + cliente.getRg());
-        System.out.println("Telefone: " + cliente.getTelefone());
-        System.out.println("Email: " + cliente.getEmail());
-        System.out.println("ID: " + cliente.getId());
-        System.out.println("==============================");
+    private String ler(Scanner entrada, String mensagem) {
+        System.out.println(mensagem);
+        return entrada.nextLine().strip();
     }
 
+    private void exibir(Cliente c) {
+        System.out.printf("Nome: %s%nCPF: %s%nRG: %s%nTelefone: %s%nEmail: %s%nID: %s%n",
+                c.nome(), c.cpf(), c.rg(), c.telefone(), c.email(), c.id());
+    }
 }

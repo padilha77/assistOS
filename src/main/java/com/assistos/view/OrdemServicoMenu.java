@@ -1,6 +1,7 @@
 package com.assistos.view;
 
-import com.assistos.model.OrdemServico;
+import com.assistos.domain.OrdemServico;
+
 import com.assistos.service.OrdemServicoService;
 
 import java.util.Optional;

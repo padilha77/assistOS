@@ -1,6 +1,6 @@
 package com.assistos.service.port;
 
-import com.assistos.model.Cliente;
+import com.assistos.domain.Cliente;
 import java.util.List;
 
 public interface Clientes {

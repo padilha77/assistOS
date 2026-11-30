@@ -1,4 +1,5 @@
-package com.assistos.model;
+package com.assistos.domain;
+
 
 public enum StatusOrdem {
     RECEBIDO("Recebido"),
