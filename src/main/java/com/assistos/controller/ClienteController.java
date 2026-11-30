@@ -3,6 +3,7 @@ package com.assistos.controller;
 import com.assistos.domain.Cliente;
 import com.assistos.service.ClienteService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +19,7 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('CONSULTA_CLIENTES')")
     public ResponseEntity<ResumoCliente> consultar(@PathVariable String id) {
         Cliente cliente = clientes.buscarPorId(id);
         if (cliente == null) {

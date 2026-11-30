@@ -113,7 +113,7 @@ As interfaces de entrada em `view` (terminal) e `controller` (HTTP) chamam os se
 
 O terminal usa H2 em memória por padrão. Para conservar os dados entre execuções, configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` para um banco PostgreSQL do projeto. O Flyway aplica a migração na inicialização.
 
-Para iniciar o modo web, execute `java -jar target/assistos-0.1.0.jar --spring.main.web-application-type=servlet`. A consulta autenticada `GET /clientes/{id}` retorna ID e nome. Para consultar pela API os clientes cadastrados pelo terminal, use o mesmo banco persistente nos dois modos. O Spring Security aceita as credenciais configuradas em `SPRING_SECURITY_USER_NAME` e `SPRING_SECURITY_USER_PASSWORD`.
+Para iniciar o modo web, execute `java -jar target/assistos-0.1.0.jar --spring.main.web-application-type=servlet`. Os cadastros são compartilhados, sem divisão por usuário, equipe ou loja. Apenas o perfil `CONSULTA_CLIENTES` pode consultar qualquer cliente. Para concedê-lo à conta configurada do Spring Boot, defina `SPRING_SECURITY_USER_ROLES=CONSULTA_CLIENTES`. A consulta autenticada `GET /clientes/{id}` retorna ID e nome. Para consultar pela API os clientes cadastrados pelo terminal, use o mesmo banco persistente nos dois modos. O Spring Security aceita as credenciais configuradas em `SPRING_SECURITY_USER_NAME` e `SPRING_SECURITY_USER_PASSWORD`.
 
 ## Evolução do projeto
 

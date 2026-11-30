@@ -25,7 +25,7 @@ class ClienteApiTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = "atendente", roles = "CONSULTA_CLIENTES")
     void consultaCadastroAtualizadoEExcluido() throws Exception {
         Cliente inicial = clientes.cadastrar("Ana", "12345678901", "11900000001", "ana@example.com", "123456789");
         assertThrows(IllegalArgumentException.class, () -> clientes.cadastrar("Outra", "12345678902",
@@ -36,6 +36,9 @@ class ClienteApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Lima"))
                 .andExpect(jsonPath("$.cpf").doesNotExist());
+        http.perform(get("/clientes/{id}", inicial.id())
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("visitante")))
+                .andExpect(status().isForbidden());
         clientes.excluir(inicial.id());
         http.perform(get("/clientes/{id}", inicial.id())).andExpect(status().isNotFound());
     }

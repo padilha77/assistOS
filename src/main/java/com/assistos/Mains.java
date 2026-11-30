@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnNotWebApplication;
 import org.springframework.boot.CommandLineRunner;
 
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 @SpringBootApplication
 public class Mains {
     public static void main(String[] args) {

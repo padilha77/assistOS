@@ -87,7 +87,7 @@ public class ClienteMenu {
         if (cadastrados.isEmpty()) {
             System.out.println("Nenhum cliente cadastrado.");
         }
-        cadastrados.forEach(this::exibir);
+        cadastrados.forEach(c -> System.out.printf("Nome: %s | ID: %s%n", c.nome(), c.id()));
     }
 
     private void excluir(Scanner entrada) {
@@ -108,7 +108,8 @@ public class ClienteMenu {
     }
 
     private String editar(Scanner entrada, String campo, String atual) {
-        String valor = ler(entrada, campo + " (atual: " + atual + "):");
+        String exibido = campo.equals("CPF") || campo.equals("RG") ? "********" : atual;
+        String valor = ler(entrada, campo + " (atual: " + exibido + "):");
         return valor.isEmpty() ? atual : valor;
     }
 
@@ -119,6 +120,6 @@ public class ClienteMenu {
 
     private void exibir(Cliente c) {
         System.out.printf("Nome: %s%nCPF: %s%nRG: %s%nTelefone: %s%nEmail: %s%nID: %s%n",
-                c.nome(), c.cpf(), c.rg(), c.telefone(), c.email(), c.id());
+                c.nome(), "********", "********", c.telefone(), c.email(), c.id());
     }
 }
